@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run PatchEval yourself</title>
+<meta name="description" content="Run PatchEval on your own model: install BenchKit, point it at your server, download the 20 frozen tasks and start the run. Same settings as the leaderboard.">
+<meta property="og:title" content="Run PatchEval yourself">
+<meta property="og:description" content="Five steps from nothing to a PatchEval score for your own model. Same settings as the leaderboard.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://patcheval.dogukanurker.com/run">
+<meta property="og:site_name" content="PatchEval">
+<meta property="og:image" content="https://patcheval.dogukanurker.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PatchEval leaderboard: can the model actually fix the bug?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@DogukanUrker">
+<meta name="twitter:creator" content="@DogukanUrker">
+<meta name="twitter:title" content="Run PatchEval yourself">
+<meta name="twitter:description" content="Five steps from nothing to a PatchEval score for your own model. Same settings as the leaderboard.">
+<meta name="twitter:image" content="https://patcheval.dogukanurker.com/og.png">
+<link rel="canonical" href="https://patcheval.dogukanurker.com/run">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%236741D9'/%3E%3Crect x='7' y='17' width='4' height='8' fill='%23fff'/%3E%3Crect x='14' y='11' width='4' height='14' fill='%23fff'/%3E%3Crect x='21' y='7' width='4' height='18' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f7f7f8; --surface-2: #efeff1; --line: #e6e6e9;
+    --text: #111113; --muted: #6b6b73; --faint: #a1a1aa;
+    --accent: #6741D9; --pass: #2B8A3E;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+    --code-bg: #111114;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0d10; --surface: #16161b; --surface-2: #1e1e25; --line: #2a2a33;
+      --text: #f2f2f5; --muted: #9a9aa6; --faint: #5f5f6b;
+      --accent: #9775FA; --pass: #8CE99A; --shadow: none; --code-bg: #1a1a21;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0d10; --surface: #16161b; --surface-2: #1e1e25; --line: #2a2a33;
+    --text: #f2f2f5; --muted: #9a9aa6; --faint: #5f5f6b;
+    --accent: #9775FA; --pass: #8CE99A; --shadow: none; --code-bg: #1a1a21;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; }
+  code, .mono { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88em; }
+  p code, li code, td code, dd code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; white-space: nowrap; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.3px; text-decoration: none; font-size: 18px; }
+  .brand svg { width: 26px; height: 26px; }
+  .toplinks { display: flex; gap: 6px; align-items: center; }
+  .toplinks a, .iconbtn { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 7px 11px; border-radius: 8px; border: 0; background: none; cursor: pointer; font-family: inherit; }
+  .toplinks a:hover, .iconbtn:hover { color: var(--text); background: var(--surface); }
+  .toplinks a[aria-current] { color: var(--text); }
+
+  .hero { padding: 56px 0 8px; }
+  .hero h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.04; letter-spacing: -2px; font-weight: 800; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { margin-top: 18px; font-size: clamp(17px, 2vw, 19px); color: var(--muted); max-width: 640px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+  .stat { background: var(--surface); border-radius: 10px; padding: 10px 14px; font-size: 14px; color: var(--muted); }
+  .stat b { color: var(--text); font-weight: 700; }
+
+  section { padding: 64px 0 0; }
+  h2 { font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -1px; font-weight: 800; line-height: 1.15; }
+  .lede { color: var(--muted); margin-top: 8px; max-width: 640px; }
+
+  /* what you need */
+  .need { list-style: none; margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .need li { display: grid; grid-template-columns: 190px 1fr; gap: 16px; padding: 15px 18px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .need li:last-child { border-bottom: 0; }
+  .need b { font-weight: 700; letter-spacing: -.2px; }
+  .need span { color: var(--muted); }
+  .need a, .prose a, .lede a, .step a, .tbl a { color: var(--text); text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  .need a:hover, .prose a:hover, .lede a:hover, .step a:hover, .tbl a:hover { text-decoration-color: var(--accent); }
+
+  /* model name */
+  .modelbox { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; background: var(--surface); border-radius: 14px; padding: 14px 16px; }
+  .modelbox label { font-size: 14px; font-weight: 600; }
+  .modelbox input { flex: 1 1 220px; min-width: 0; font: 500 15px "JetBrains Mono", ui-monospace, monospace; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; outline: none; }
+  .modelbox input:focus { border-color: var(--accent); }
+  .modelbox small { flex-basis: 100%; font-size: 13px; color: var(--muted); }
+
+  /* steps */
+  .steps { list-style: none; margin-top: 10px; }
+  .step { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 16px; padding: 30px 0 0; }
+  .num { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-variant-numeric: tabular-nums; }
+  .step h3 { font-size: 20px; font-weight: 800; letter-spacing: -.4px; line-height: 36px; }
+  .step p { color: var(--muted); font-size: 15.5px; margin-top: 4px; max-width: 640px; }
+  .step p + p { margin-top: 10px; }
+  .step .after { margin-top: 12px; }
+
+  .code { margin-top: 14px; background: var(--code-bg); color: #e9e9ee; border-radius: 14px; padding: 18px 20px; position: relative; }
+  .code pre { font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.7; overflow-x: auto; white-space: pre; padding-right: 64px; }
+  .code .c { color: #8a8a99; }
+  .code .m { color: #B197FC; }
+  .copy { position: absolute; top: 12px; right: 12px; font: 600 13px Inter, sans-serif; color: #e9e9ee; background: rgba(255,255,255,.08); border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+  .copy:hover { background: rgba(255,255,255,.16); }
+  .seg { display: inline-flex; background: var(--surface); border-radius: 10px; padding: 3px; margin-top: 14px; }
+  .seg button { border: 0; background: none; font: 600 14px Inter, sans-serif; color: var(--muted); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--bg); color: var(--text); box-shadow: var(--shadow); }
+  .seg + .code { margin-top: 10px; }
+  [hidden] { display: none !important; }
+
+  /* settings table */
+  .tbl { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  .tbl table { width: 100%; border-collapse: collapse; }
+  .tbl th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .tbl td { padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td:first-child { font-weight: 700; white-space: nowrap; width: 1%; letter-spacing: -.2px; }
+  .tbl td:last-child { color: var(--muted); }
+  .tbl td b { color: var(--text); font-weight: 600; }
+
+  .prose { margin-top: 18px; max-width: 680px; }
+  .prose p { color: var(--muted); margin-top: 12px; }
+  .prose p b { color: var(--text); font-weight: 600; }
+  ol.flow { list-style: none; margin-top: 22px; counter-reset: f; border-left: 2px solid var(--line); padding-left: 22px; max-width: 680px; }
+  ol.flow li { counter-increment: f; position: relative; padding: 0 0 18px; color: var(--muted); font-size: 15.5px; }
+  ol.flow li:last-child { padding-bottom: 0; }
+  ol.flow li::before { content: ""; position: absolute; left: -29px; top: 7px; width: 12px; height: 12px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); }
+  ol.flow b { color: var(--text); font-weight: 700; display: block; letter-spacing: -.2px; }
+
+  details.more { margin-top: 22px; border: 1px solid var(--line); border-radius: 14px; }
+  details.more summary { cursor: pointer; padding: 15px 18px; font-weight: 700; font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more summary::after { content: "+"; color: var(--faint); font-size: 20px; font-weight: 500; line-height: 1; }
+  details.more[open] summary::after { content: "−"; }
+  details.more .in { padding: 0 18px 18px; }
+  details.more .in p { color: var(--muted); font-size: 15px; }
+  details.more .code { margin-top: 12px; }
+
+  .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 24px; }
+  .link { display: block; background: var(--surface); border-radius: 14px; padding: 18px 20px; text-decoration: none; transition: background .15s; }
+  .link:hover { background: var(--surface-2); }
+  .link b { display: flex; justify-content: space-between; gap: 10px; font-size: 16px; font-weight: 700; letter-spacing: -.2px; }
+  .link b i { font-style: normal; color: var(--faint); }
+  .link:hover b i { color: var(--accent); }
+  .link span { display: block; margin-top: 4px; font-size: 14.5px; color: var(--muted); }
+  .link small { display: block; margin-top: 8px; font: 12.5px "JetBrains Mono", ui-monospace, monospace; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .back { margin-top: 28px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; text-decoration: none; padding: 10px 16px; border-radius: 10px; background: var(--text); color: var(--bg); }
+
+  footer { padding: 64px 0 48px; color: var(--faint); font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 760px) {
+    .wrap { padding: 0 16px; }
+    .hero { padding: 32px 0 0; }
+    .toplinks a.hide-xs { display: none; }
+    .need li { grid-template-columns: 1fr; gap: 2px; }
+    .step { grid-template-columns: minmax(0, 1fr); }
+    .num { margin-bottom: 8px; }
+    .code { padding: 48px 16px 16px; }
+    .code pre { padding-right: 0; font-size: 13px; }
+    .tbl td:first-child { white-space: normal; width: 34%; }
+    p code, li code, td code, dd code { white-space: normal; overflow-wrap: anywhere; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#6741D9"/><rect x="7" y="17" width="4" height="8" fill="#fff"/><rect x="14" y="11" width="4" height="14" fill="#fff"/><rect x="21" y="7" width="4" height="18" fill="#fff"/></svg>
+      PatchEval
+    </a>
+    <nav class="toplinks">
+      <a href="/">Leaderboard</a>
+      <a href="/#tasks" class="hide-xs">Tasks</a>
+      <a href="/#method" class="hide-xs">Method</a>
+      <a href="/run" aria-current="page" class="hide-xs">Run it</a>
+      <button class="iconbtn" id="theme" aria-label="Toggle dark mode">◐</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1>Run PatchEval <span>on your own model.</span></h1>
+    <p>Five steps from nothing to a score. Every row on the leaderboard was made with the same tool, the same 20 tasks and the settings on this page.</p>
+    <div class="stats" id="stats">
+      <span class="stat"><b>20</b> tasks</span>
+      <span class="stat"><b>338 MB</b> download</span>
+      <span class="stat">release <b>pilot-20 r2</b></span>
+    </div>
+  </div>
+
+  <section id="need">
+    <h2>What you need</h2>
+    <ul class="need">
+      <li><b>Docker</b><span>With buildx. The agent and the graders run in containers, so nothing touches your system. No image is published: BenchKit builds every task's runtime on your machine.</span></li>
+      <li><b>Python 3.11+ and uv</b><span><a href="https://docs.astral.sh/uv/">uv</a> installs BenchKit in one command.</span></li>
+      <li><b>A model behind an API</b><span>Any OpenAI-compatible server (llama.cpp, llama-swap, vLLM, LM Studio, a hosted API) or Ollama. The model needs tool calling. The agent works for many turns, so give it as much context as your hardware allows.</span></li>
+      <li><b>Time</b><span id="time">A full run takes hours, not minutes. The agent gets up to 5,000 seconds per task.</span></li>
+    </ul>
+  </section>
+
+  <section id="steps">
+    <h2>Five steps</h2>
+    <div class="modelbox">
+      <label for="model">Your model name</label>
+      <input id="model" type="text" placeholder="MODEL" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <small>The name your server lists it under. Type it here and the commands below fill in.</small>
+    </div>
+
+    <ol class="steps">
+      <li class="step">
+        <span class="num">1</span>
+        <div>
+          <h3>Install BenchKit</h3>
+          <p>BenchKit is the benchmark runner. It is on PyPI as <code>benchkit-cli</code> and the command is <code>benchkit</code>.</p>
+          <div class="code"><button class="copy">Copy</button><pre>uv tool install benchkit-cli</pre></div>
+          <p class="after">From source instead: <code>git clone https://github.com/DogukanUrker/BenchKit</code>, then put <code>uv run</code> in front of every command below.</p>
+        </div>
+      </li>
+
+      <li class="step">
+        <span class="num">2</span>
+        <div>
+          <h3>Point it at your model</h3>
+          <p>Put this in <code>~/.config/benchkit/.env</code>, or in a <code>.env</code> in the folder you run from. The last two lines are the limits the leaderboard uses.</p>
+          <div class="seg" role="group" aria-label="Server type">
+            <button data-env="openai" aria-pressed="true">OpenAI-compatible</button>
+            <button data-env="ollama" aria-pressed="false">Ollama</button>
+          </div>
+          <div class="code" data-envblock="openai"><button class="copy" data-keep>Copy</button><pre>BENCHKIT_PROVIDER=openai
+BENCHKIT_HOST=http://localhost:8080/v1
+BENCHKIT_API_KEY=
+
+<span class="c"># same limits as the leaderboard</span>
+BENCHKIT_PI_TIMEOUT=5000
+BENCHKIT_LOOP_KILL_SECONDS=5</pre></div>
+          <div class="code" data-envblock="ollama" hidden><button class="copy" data-keep>Copy</button><pre>BENCHKIT_PROVIDER=ollama
+OLLAMA_HOST=http://localhost:11434
+
+<span class="c"># same limits as the leaderboard</span>
+BENCHKIT_PI_TIMEOUT=5000
+BENCHKIT_LOOP_KILL_SECONDS=5</pre></div>
+          <p class="after"><code>benchkit config</code> shows every setting and where it came from.</p>
+        </div>
+      </li>
+
+      <li class="step">
+        <span class="num">3</span>
+        <div>
+          <h3>Download the tasks</h3>
+          <p>This fetches the frozen release from Hugging Face into <code>~/.cache/benchkit</code>. BenchKit pins the exact dataset commit, so everyone runs the same bytes.</p>
+          <div class="code"><button class="copy">Copy</button><pre>benchkit datasets install patcheval</pre></div>
+        </div>
+      </li>
+
+      <li class="step">
+        <span class="num">4</span>
+        <div>
+          <h3>Try two tasks first</h3>
+          <p>A short run that proves Docker, the server and tool calling all work before you spend a night on it.</p>
+          <div class="code"><button class="copy">Copy</button><pre>benchkit --headless --models <span class="m">MODEL</span> --benchmarks patcheval:2 \
+  --harness pi --repair-attempts 1</pre></div>
+        </div>
+      </li>
+
+      <li class="step">
+        <span class="num">5</span>
+        <div>
+          <h3>Run all 20</h3>
+          <p>This is the exact command behind every leaderboard row. Leave it running. It cleans up its Docker images, containers and networks when it ends, also after Ctrl+C.</p>
+          <div class="code"><button class="copy">Copy</button><pre>benchkit --headless --models <span class="m">MODEL</span> --benchmarks patcheval \
+  --harness pi --repair-attempts 1</pre></div>
+          <p class="after">Without <code>--headless</code> you get the terminal app, where you pick the model and the benchmark from a list.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="settings">
+    <h2>The leaderboard settings</h2>
+    <p class="lede">Use these and your number means the same thing as the ones on the board.</p>
+    <div class="tbl">
+      <table>
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Agent</td><td><b>Stock Pi, version 0.84.2.</b> BenchKit pins the version and installs it inside the sandbox. You install nothing.</td></tr>
+          <tr><td>Repair</td><td><b>One attempt.</b> A failed first try gets one more turn with generic feedback only. The model never sees the hidden test or its output.</td></tr>
+          <tr><td>Time limit</td><td><b>5,000 seconds per task</b> (<code>BENCHKIT_PI_TIMEOUT</code>). BenchKit's default is 900. At the limit the work so far is graded as it is.</td></tr>
+          <tr><td>Loop kill</td><td><b>On.</b> A generation that repeats itself at 80% or more for 5 seconds is stopped (<code>BENCHKIT_LOOP_KILL_SECONDS</code>). The task counts as failed.</td></tr>
+          <tr><td>Sampling</td><td><b>The model maker's recommended settings, thinking on.</b> BenchKit sends no temperature, so set them on your server.</td></tr>
+          <tr><td>Sandbox</td><td><b>2 GB of RAM and 2 CPUs</b> per agent container, the BenchKit defaults.</td></tr>
+          <tr><td>Dataset</td><td><b>pilot-20, revision 2</b> (tag <code>pilot-20-r2</code>).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="flow">
+    <h2>What happens in a run</h2>
+    <ol class="flow">
+      <li><b>The runtime is built</b>BenchKit builds a Docker image for each task from the frozen recipe: the repo as it was before the fix, with its dependencies installed.</li>
+      <li><b>The agent works</b>The model gets the GitHub issue and the code in a fresh workspace. It reads files, runs commands and edits code. It has no internet, no git history, no hidden tests and no gold patch. The only thing it can reach is your model.</li>
+      <li><b>Hidden tests decide</b>The changes are taken out as a patch. Edits to test files are left out. Two new containers with no network grade it: one runs the hidden test, one runs the existing test suite.</li>
+      <li><b>Solved, or one more try</b>A task is solved only when both pass. If not, the agent gets one repair turn and is graded again.</li>
+      <li><b>Cleanup</b>Everything the run created in Docker is removed. Nothing else on your machine is pruned.</li>
+    </ol>
+  </section>
+
+  <section id="results">
+    <h2>Read your results</h2>
+    <p class="lede">Every run writes a folder named after its start time, inside <code>results/</code> in the folder you ran from.</p>
+    <div class="code"><pre>results/&lt;timestamp&gt;/
+├── results.html   <span class="c">interactive report: every prompt, tool call and answer</span>
+├── results.json   <span class="c">everything, machine readable</span>
+├── results.csv
+└── results.md</pre></div>
+    <div class="prose">
+      <p>Open <code>results.html</code> first. <code>benchkit history</code> opens a local dashboard with all your past runs.</p>
+      <p><b>One task is 5 points.</b> With 20 tasks, a gap of one task between two models is not a ranking. Read scores as "on these 20 tasks".</p>
+      <p><b>A harness error is not a fail.</b> If a grader could not start, the task is not scored. Run that task again.</p>
+      <p><b>The board itself</b> lists runs from one machine (RTX 3060 12 GB) and from official APIs, so its rows stay comparable. Your speed and run time depend on your hardware. The score should not.</p>
+    </div>
+
+    <details class="more">
+      <summary>Download and verify the dataset by hand</summary>
+      <div class="in">
+        <p>If you want to check the checksums yourself, or keep the files outside the cache, download the tagged release and point BenchKit at it.</p>
+        <div class="code"><button class="copy">Copy</button><pre>hf download DogukanUrker/PatchEval \
+  --repo-type dataset \
+  --revision pilot-20-r2 \
+  --local-dir ./PatchEval
+
+cd PatchEval && sha256sum --check SHA256SUMS
+
+<span class="c"># then, in your .env</span>
+<span class="c"># BENCHKIT_PATCHEVAL_DATASET=/full/path/to/PatchEval</span></pre></div>
+      </div>
+    </details>
+  </section>
+
+  <section id="links">
+    <h2>Everything is open</h2>
+    <div class="links">
+      <a class="link" href="https://github.com/DogukanUrker/BenchKit"><b>BenchKit <i>↗</i></b><span>The runner. Source, issues, other benchmarks.</span><small>github.com/DogukanUrker/BenchKit</small></a>
+      <a class="link" href="https://pypi.org/project/benchkit-cli/"><b>benchkit-cli <i>↗</i></b><span>The package on PyPI.</span><small>pypi.org/project/benchkit-cli</small></a>
+      <a class="link" href="https://huggingface.co/datasets/DogukanUrker/PatchEval"><b>PatchEval dataset <i>↗</i></b><span>The 20 frozen tasks, checksums and validation records.</span><small>huggingface.co/datasets/DogukanUrker/PatchEval</small></a>
+      <a class="link" href="https://huggingface.co/datasets/DogukanUrker/PatchEval/tree/main/miner"><b>The miner <i>↗</i></b><span>The code that found, validated and froze the tasks.</span><small>…/PatchEval/tree/main/miner</small></a>
+      <a class="link" href="https://github.com/DogukanUrker/BenchKit/blob/main/docs/patcheval.md"><b>Runner contract <i>↗</i></b><span>The sandbox boundary and the grading rules, in full.</span><small>BenchKit/docs/patcheval.md</small></a>
+      <a class="link" href="https://github.com/DogukanUrker/patcheval-leaderboard"><b>This site <i>↗</i></b><span>The leaderboard's source and every public trace.</span><small>github.com/DogukanUrker/patcheval-leaderboard</small></a>
+    </div>
+    <div class="back"><a class="btn" href="/">← Back to the leaderboard</a></div>
+  </section>
+
+  <footer>
+    <span id="foot">PatchEval pilot-20 r2</span>
+    <span>by <a href="https://x.com/DogukanUrker">@DogukanUrker</a></span>
+  </footer>
+</div>
+
+<script src="/data.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+
+// theme toggle, shared with the leaderboard
+try { const t = localStorage.getItem("pe-theme"); if (t) root.dataset.theme = t; } catch (e) {}
+$("#theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("pe-theme", root.dataset.theme); } catch (e) {}
+};
+
+// live numbers from the leaderboard data, when it loads
+const D = window.PATCHEVAL;
+if (D && D.models) {
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const h = D.models.filter(m => m.where === "local" && m.hours).map(m => m.hours).sort((a, b) => a - b);
+  const stats = [`<b>20</b> tasks`, `<b>338 MB</b> download`, `release <b>${esc(D.release)}</b>`, `<b>${D.models.length}</b> setups on the board`];
+  if (h.length) {
+    const mid = h.length % 2 ? h[(h.length - 1) / 2] : (h[h.length / 2 - 1] + h[h.length / 2]) / 2;
+    const f = n => n.toFixed(1).replace(/\.0$/, "");
+    stats.push(`typical run <b>${f(mid)} h</b>`);
+    $("#time").textContent = `A full run takes hours, not minutes. The ${h.length} local runs on the board took ${f(h[0])} to ${f(h[h.length - 1])} hours on an RTX 3060 12 GB, ${f(mid)} in the middle. The agent gets up to 5,000 seconds per task.`;
+  }
+  $("#stats").innerHTML = stats.map(s => `<span class="stat">${s}</span>`).join("");
+  $("#foot").textContent = `PatchEval ${D.release} · updated ${D.built}`;
+}
+
+// model name fills the commands
+$("#model").oninput = e => {
+  const v = e.target.value.trim() || "MODEL";
+  document.querySelectorAll(".code .m").forEach(s => s.textContent = v);
+};
+
+// server type switch
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("[data-envblock]").forEach(x => x.hidden = x.dataset.envblock !== b.dataset.env);
+});
+
+// copy buttons. shell blocks drop their comment lines, env blocks keep them
+document.querySelectorAll(".copy").forEach(b => b.onclick = async () => {
+  let lines = b.parentElement.querySelector("pre").innerText.split("\n");
+  if (!("keep" in b.dataset)) lines = lines.filter(l => !l.startsWith("#"));
+  const txt = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  try { await navigator.clipboard.writeText(txt); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); } catch (e) {}
+});
+</script>
+</body>
+</html>

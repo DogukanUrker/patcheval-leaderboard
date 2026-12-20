@@ -3,6 +3,7 @@
 Static site for [PatchEval](https://huggingface.co/datasets/DogukanUrker/PatchEval) results. Plain HTML, no build step on the server.
 
 - `index.html`: the page (leaderboard, per-task matrix, method, run instructions)
+- `run/index.html`: the "run it yourself" guide at `/run` (reads its live numbers from `data.js`)
 - `data.js`: generated data, loaded by the page
 - `trace.js`: the trace viewer (click any task cell, or open `#t/<slug>/<task>`)
 - `traces/<slug>/<task>.json.gz`: one public agent trace per model and task, loaded on demand

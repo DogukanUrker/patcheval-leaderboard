@@ -100,6 +100,7 @@
 
   .code { margin-top: 14px; background: var(--code-bg); color: #e9e9ee; border-radius: 14px; padding: 18px 20px; position: relative; }
   .code pre { font-family: "JetBrains Mono", monospace; font-size: 14px; line-height: 1.7; overflow-x: auto; white-space: pre; padding-right: 64px; }
+  .code.wrap-text pre { white-space: pre-wrap; }
   .code .c { color: #8a8a99; }
   .code .m { color: #B197FC; }
   .copy { position: absolute; top: 12px; right: 12px; font: 600 13px Inter, sans-serif; color: #e9e9ee; background: rgba(255,255,255,.08); border: 0; border-radius: 8px; padding: 6px 10px; cursor: pointer; }
@@ -339,6 +340,29 @@ cd PatchEval && sha256sum --check SHA256SUMS
 <span class="c"># BENCHKIT_PATCHEVAL_DATASET=/full/path/to/PatchEval</span></pre></div>
       </div>
     </details>
+  </section>
+
+  <section id="harness">
+    <h2>A different harness?</h2>
+    <p class="lede">Every row on the board uses the stock Pi agent, and BenchKit runs PatchEval only through Pi today. The dataset does not depend on it. If you want to test Claude Code, Codex, OpenCode, Aider or your own agent, there are three ways.</p>
+    <ul class="need">
+      <li><b>Use it by hand</b><span>Each line of <code>tasks.jsonl</code> has all you need: the issue, the source archive, the runtime recipe and the two grading commands. Unpack the source, give your agent the issue, then apply the hidden test patch and run both commands. Both exit 0 means solved.</span></li>
+      <li><b>Add it to BenchKit</b><span>A pull request that adds your harness next to Pi is welcome. You get the sandbox, the graders, the cleanup and the reports for free. Start with <a href="https://github.com/DogukanUrker/BenchKit/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a>, or open an <a href="https://github.com/DogukanUrker/BenchKit/issues">issue</a> first to talk about it.</span></li>
+      <li><b>Write your own runner</b><span>A small script around the dataset is enough. The <a href="https://github.com/DogukanUrker/BenchKit/blob/main/docs/patcheval.md">runner contract</a> says how BenchKit does it, so you can copy the rules that matter.</span></li>
+    </ul>
+    <div class="prose">
+      <p><b>Keep it fair.</b> The agent must not see <code>hidden-tests/</code>, the git history or the internet. Leave its edits to test files out of the patch. Grade in a clean container, not in the agent's workspace.</p>
+      <p><b>Use the same prompt.</b> This is all the model gets from BenchKit, with the issue title and body from the task:</p>
+    </div>
+    <div class="code wrap-text"><button class="copy" data-keep>Copy</button><pre>Fix the following issue in the current repository. Inspect the code, make the necessary changes, and verify your solution.
+
+# {issue_title}
+
+{issue_body}</pre></div>
+    <div class="prose">
+      <p><b>Say which harness you used.</b> A different agent is a different test, so a score from it does not line up with the rows on the board. It is still a real number, and worth sharing.</p>
+      <p>Contributions are welcome everywhere: harnesses, fixes, new benchmarks, and reports of a task or a hidden test that looks unfair.</p>
+    </div>
   </section>
 
   <section id="links">
